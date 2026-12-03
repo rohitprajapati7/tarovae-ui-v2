@@ -16,9 +16,8 @@ DEPLOY
   Fonts load from Google Fonts, so the server/visitor needs internet access.
 
 CONTACT FORM (contact.html)
-  The form validates in the browser and sends the enquiry to the salon's WhatsApp
-  (see WHATSAPP NOTIFICATIONS below). Optional: set data-endpoint on
-  <form id="contactForm" data-endpoint="https://..."> (Formspree etc.) to also receive it there.
+  The form validates in the browser and sends the enquiry on WhatsApp to the owners and a
+  confirmation to the visitor (see WHATSAPP MESSAGES below).
 
 CONTENT THAT STILL NEEDS THE CLIENT'S REAL DATA
   - services.html: Women, Common Services and Kids tabs (sample services and prices).
@@ -39,7 +38,7 @@ BOOKING MODAL (every "Book Appointment" button)
   - To RECEIVE bookings: set CONFIG.endpoint in js/booking.js to a URL that accepts a JSON POST
     (Formspree, Google Apps Script, your own API). Payload: service, category, price, name, email,
     whatsapp, date, time, consent, source.
-  - Every booking is also sent to the salon's WhatsApp (see WHATSAPP NOTIFICATIONS below).
+  - Every booking is also sent on WhatsApp (see WHATSAPP MESSAGES below).
 
 CHANGES (31 Oct 2026, designer feedback)
   - Logo in header and mobile menu is 30px tall; header logo colour is #F4F1EA.
@@ -77,25 +76,12 @@ CHANGES (31 Oct 2026, fourth round)
   - Hover swaps the colours smoothly: light buttons turn dark brand (#1f0302) with light text,
     dark buttons turn light (#F4F1EA) with dark text, outline buttons fill dark with light text.
 
-WHATSAPP NOTIFICATIONS (booking popup + contact form)
-  Alerts go to +91 8160440298 and +91 8780715510. Numbers and keys are at the top of
-  js/main.js (TAROVAE_NOTIFY.numbers).
-
-  A) Automatic (recommended): the alert arrives on BOTH numbers by itself after every submit.
-     Uses the free CallMeBot service. Do this once on EACH of the two phones:
-       1. Open https://www.callmebot.com/blog/free-api-whatsapp-messages/ on that phone.
-       2. Save the CallMeBot number shown there in contacts.
-       3. Send it this WhatsApp message: I allow callmebot to send me messages
-       4. You get a reply with that phone's API key, for example 123456.
-       5. In js/main.js put the key next to that number:  { phone: '918160440298', key: '123456' },
-     Upload the site again. A number without a key gets no automatic alert.
-     Note: CallMeBot's free API is meant for personal use and has no guarantee. For a business-grade
-     setup, the official WhatsApp Business API (through a provider such as Interakt, WATI or Twilio)
-     needs a small backend; ask your developer.
-
-  B) Until a key is set: after submitting, WhatsApp opens on the visitor's phone with all the
-     details already typed to the FIRST number (8160440298), and the visitor taps Send.
-     WhatsApp can only send to one chat at a time this way, so the second number needs option A.
+WHATSAPP MESSAGES (all forms)
+  See WHATSAPP-SETUP.md. Every form (Book Appointment popup, Book Expert popup, contact form) sends
+  WhatsApp messages through the WhatsApp Cloud API: the owners (8160440298, 8780715510) get all the
+  details, and the visitor gets a confirmation. The sending runs in whatsapp-backend/Code.gs
+  (Google Apps Script); the website only needs its address in js/main.js (TAROVAE_NOTIFY.endpoint).
+  While that address is empty, WhatsApp opens on the visitor's phone with the details for 8160440298.
 
 CHANGES (services rework, client services PDFs, 12 Nov 2026)
   - Services page follows the client PDFs: every service is a card with its PDF description.
@@ -121,35 +107,11 @@ BOOK EXPERT POPUP (About page, team cards)
   Experts (name, role, experience, rate, photo), slot times and how many days ahead can be booked are
   at the top of js/expert-booking.js. Each team card picks its expert with data-expert="..." in about.html.
   On "Confirm & Book Appointment":
-    - The salon numbers get a WhatsApp alert with every detail (same setup as WHATSAPP NOTIFICATIONS).
+    - The owners get a WhatsApp alert with every detail (see WHATSAPP-SETUP.md).
     - The customer gets a WhatsApp confirmation with the same details and this note:
       "Slots are confirmed manually by our team. You will receive your final booking confirmation
        on WhatsApp shortly."  (The main booking popup sends the same customer message.)
 
-CUSTOMER WHATSAPP CONFIRMATION (needs a one-time setup by the client)
-  A website alone cannot send WhatsApp messages to a customer's number. It needs the official
-  WhatsApp Business (Cloud) API on the client's Meta account. Steps:
-    1. In Meta Business (business.facebook.com) create a WhatsApp Business account and add the
-       salon's business phone number (a number not already used in the WhatsApp app).
-    2. Create a message template, category "Utility", language English, name:
-       booking_request_received, body:
-         Hello {{1}}, thank you for choosing TÁROVAÉ. We have received your booking request.
-         Booking ID: {{2}}
-         Service: {{3}}
-         Date: {{4}}
-         Time: {{5}}
-         Amount: {{6}}
-         Note: Slots are confirmed manually by our team. You will receive your final booking
-         confirmation on WhatsApp shortly.
-       Wait for Meta to approve it.
-    3. Get a permanent access token and the Phone number ID (WhatsApp > API setup).
-    4. Open script.google.com, create a project, paste whatsapp-backend/apps-script.gs, fill in
-       TOKEN and PHONE_NUMBER_ID, then Deploy > New deployment > Web app,
-       "Execute as: Me", "Who has access: Anyone". Copy the web app URL.
-    5. In js/main.js set   customerEndpoint: 'https://script.google.com/macros/s/.../exec',
-       and upload the site again.
-  Meta charges a small fee per template message (see Meta's WhatsApp pricing).
-  Until this is set up, customers see the confirmation on screen and the salon still gets the alert.
 
 CHANGES (12 Nov 2026, popups made consistent)
   - The photo in the header of both popups (main booking and Book Expert) is removed.
@@ -179,3 +141,48 @@ CHANGES (15 Nov 2026, Appointment Confirmed card)
   - Main popup: when the automatic WhatsApp key is not set, WhatsApp opens with the booking for the
     salon as soon as the customer confirms (same as the Book Expert popup), so the success card only
     needs the Done button.
+
+CHANGES (15 Nov 2026, WhatsApp Cloud API)
+  - All three forms now send WhatsApp messages through the official WhatsApp Cloud API:
+    owners get the booking or enquiry, the visitor gets a confirmation. Setup: WHATSAPP-SETUP.md.
+  - whatsapp-backend/Code.gs replaces the old apps-script.gs and the CallMeBot option.
+  - Contact form: the phone field now asks for a WhatsApp number and checks it is a valid mobile.
+
+CHANGES (15 Nov 2026, one-click WhatsApp setup)
+  - whatsapp-backend/Code.gs has a setupEverything function: with the Meta access token pasted into
+    SETUP_TOKEN, one run checks the token, finds the WhatsApp number, creates the 4 templates, makes
+    a bookings sheet and sends a test message. See "Quick setup" in WHATSAPP-SETUP.md.
+  - Never upload a copy of the script that contains the token to the website.
+
+CHANGES (23 Nov 2026, version 24)
+  - Forms no longer open WhatsApp on the visitor's phone. Every form (Book Appointment popup, Book
+    Expert popup, contact form, and every "Book Appointment" button that opens the popup) sends the
+    details to the Google Apps Script (whatsapp-backend/Code.gs), and the script sends the WhatsApp
+    messages to both owners and the visitor. Paste the script's web app URL (ends in /exec) into
+    TAROVAE_NOTIFY.endpoint at the top of js/main.js. Until then the forms show
+    "Online requests are being set up. Please call us on +91 7600310169."
+  - All prices removed from the whole site: the price on every service card (Home and Services),
+    the Consultation charges note under Common Services, the prices in the booking popup service
+    list, the expert's rate per hour and the "Price can vary" note in the Book Expert popup, and the
+    Total Amount row on the Appointment Confirmed card. Service cards now have one centred
+    "Book Appointment" link, and the whole gold bar is clickable.
+  - WhatsApp messages no longer contain an amount. The two booking templates have new names
+    (tarovae_new_booking_alert, tarovae_booking_request_received): run setupEverything once more
+    and deploy a new version (see WHATSAPP-SETUP.md).
+  - "Your beauty, your moment." contact image (Home, About, Services, Contact): square corners on
+    every screen size, and the image always touches the left edge of the screen; on screens wider
+    than 1440px it grows to the left, so the text stays where it was.
+
+CHANGES (3 Dec 2026, version 25)
+  - WhatsApp redirect to the salon number +91 7600310169 on every form: Book Appointment popup
+    (from any "Book Appointment" button), Book Expert popup and the Contact Us form. On submit,
+    WhatsApp opens with all the details already typed (booking ID, service or expert, date, time,
+    name, WhatsApp number, email; for the contact form also reason, location and message), and the
+    visitor taps Send. The booking popups still end on the "Appointment Confirmed!" card.
+    Number: TAROVAE_NOTIFY.whatsapp at the top of js/main.js (digits only, with 91 in front).
+  - The Code.gs automatic messages are now optional: leave TAROVAE_NOTIFY.endpoint empty to use only
+    the WhatsApp redirect. If the /exec URL is pasted there, every submit is also sent to the script
+    in the background.
+  - Contact Us form: the Location dropdown is now a normal text box with the placeholder
+    "Your city or area", and the Email box has the placeholder "Your email address".
+  - Kept your own change in css/style.css (button in the contact section: margin-top 0).

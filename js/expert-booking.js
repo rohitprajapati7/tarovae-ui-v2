@@ -1,15 +1,13 @@
 /* =====================================================
    TÁROVAÉ: Book Expert popup (About page, "Meet Our Expert Team")
    Step 1 Select Slot > Step 2 Service Details > Step 3 Confirm > Success.
-   On "Confirm & Book Appointment":
-     - the salon gets a WhatsApp alert with every detail (TAROVAE_NOTIFY in js/main.js)
-     - the customer gets a WhatsApp confirmation with the same details and a note that
-       the slot is confirmed manually (needs TAROVAE_NOTIFY.customerEndpoint, see README)
+   On "Confirm & Book Appointment" the owners get a WhatsApp alert with every detail and the
+   customer gets a WhatsApp confirmation (TAROVAE_NOTIFY.endpoint in js/main.js, see WHATSAPP-SETUP.md).
    ===================================================== */
 (() => {
   // Experts shown on the team cards. The card's data-expert="..." picks one. Edit freely.
   const EXPERTS = {
-    zoya: { name: 'Zoya', role: 'Hair Dresser', experience: '8+ Years Experience', rate: 1500, photo: 'assets/images/team-photo.jpg' },
+    zoya: { name: 'Zoya', role: 'Hair Dresser', experience: '8+ Years Experience', photo: 'assets/images/team-photo.jpg' },
   };
   // Same days and time slots as the main booking popup (js/booking.js)
   const SLOTS = ['09:00 - 10:00', '11:00 - 12:00', '12:00 - 13:00', '13:00 - 14:00', '14:00 - 15:00', '15:00 - 16:00', '16:00 - 17:00', '17:00 - 18:00', '18:00 - 19:00', '19:00 - 20:00', '20:00 - 21:00', '21:00 - 22:00'];
@@ -22,7 +20,6 @@
     'Check your booking and share your details to confirm.',
   ];
   const STEP_NAMES = ['Select Slot', 'Service Details', 'Confirm'];
-  const NOTE = 'Note: Slots are confirmed manually by our team. You will receive your final booking confirmation on WhatsApp shortly.';
 
   /* ---------- icons ---------- */
   const I = {
@@ -41,7 +38,6 @@
 
   /* ---------- helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const rupee = n => '₹' + Number(n).toLocaleString('en-IN');
   const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const ordinal = d => d + (d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th');
@@ -76,7 +72,7 @@
   document.body.appendChild(root);
   const dialog = root.querySelector('.xb-dialog');
 
-  const expertCard = () => `<div class="xb-expert"><img src="${esc(S.expert.photo)}" alt="" width="64" height="64"><div class="xb-expert-txt"><b>${esc(S.expert.name)}</b><span>${esc(S.expert.role)} &nbsp;|&nbsp; ${esc(S.expert.experience)}</span></div><div class="xb-rate">${rupee(S.expert.rate)} / hour</div></div>`;
+  const expertCard = () => `<div class="xb-expert"><img src="${esc(S.expert.photo)}" alt="" width="64" height="64"><div class="xb-expert-txt"><b>${esc(S.expert.name)}</b><span>${esc(S.expert.role)} &nbsp;|&nbsp; ${esc(S.expert.experience)}</span></div></div>`;
   const summary = () => { const d = days()[S.day].date; return `<div class="xb-sum"><span>${I.cal}${longDate(d)}</span><i></i><span>${I.clock}${S.slot} (1 hour)</span><button type="button" class="xb-edit" data-edit>${I.edit}Edit</button></div>`; };
 
   function stepHTML() {
@@ -92,8 +88,7 @@
     if (S.step === 2) return `${expertCard()}${summary()}
         <div class="xb-box"><label class="xb-field" data-f="need" style="margin-top:0"><span>Describe the service you need*</span>
           <div class="xb-ta-wrap"><textarea class="xb-ta" name="need" maxlength="${MAX_TEXT}" placeholder="e.g. Hair styling for an event, facial for glowing skin, or any specific beauty concern...">${esc(S.need)}</textarea><span class="xb-count" id="xbCount">${S.need.length} / ${MAX_TEXT}</span></div>
-          <span class="xb-err">Please tell us a little about the service you need.</span></label>
-        <p class="xb-info">${I.info}Price can vary based on service complexity.</p></div>`;
+          <span class="xb-err">Please tell us a little about the service you need.</span></label></div>`;
     return `${expertCard()}${summary()}
         <div class="xb-svc"><b>Service needed</b>${esc(S.need)}</div>
         <div class="xb-box"><h3 class="xb-h">Your Details</h3>
@@ -132,7 +127,7 @@
     const r = S.result;
     dialog.classList.add('is-ok'); root.classList.add('is-ok');
     dialog.setAttribute('aria-labelledby', 'okTitle');
-    dialog.innerHTML = window.tarovaeConfirm.html({ service: `${S.expert.name} (${S.expert.role})`, when: r.when, id: r.id, mobile: '+91 ' + r.phone, email: r.email, amount: rupee(r.amount) });
+    dialog.innerHTML = window.tarovaeConfirm.html({ service: `${S.expert.name} (${S.expert.role})`, when: r.when, id: r.id, mobile: '+91 ' + r.phone, email: r.email });
     dialog.scrollTop = 0;
   }
 
@@ -148,45 +143,23 @@
   const showErr = el => { const f = el.closest('.xb-field'); if (f) f.classList.toggle('invalid', !RULES[el.name](el.value)); };
 
   /* ---------- submit ---------- */
-  function messages(r) {
-    const lines = [
-      `Booking ID: ${r.id}`,
-      `Expert: ${r.expert}`,
-      `Date: ${r.dateLong}`,
-      `Time: ${r.timeRange} (1 hour)`,
-      `Service needed: ${r.need}`,
-      `Amount: ${rupee(r.amount)} (price can vary based on service complexity)`,
-      `Name: ${r.name}`,
-      `WhatsApp: +91 ${r.phone}`,
-    ];
-    if (r.email) lines.push(`Email: ${r.email}`);
-    return {
-      salon: `New expert booking from the ${SALON} website\n\n` + lines.join('\n'),
-      customer: `Hello ${r.name}, thank you for choosing ${SALON}. We have received your booking request.\n\n` + lines.slice(0, 6).join('\n') + `\n\n${NOTE}`,
-    };
-  }
-
-  async function submit() {
-    const next = dialog.querySelector('#xbNext');
+  function submit() {
+    const C = window.tarovaeConfirm;
     const d = days()[S.day].date;
     const r = {
       id: bookingId(d), expert: `${S.expert.name}, ${S.expert.role}`, dateLong: longDate(d), dateShort: shortDate(d),
-      timeRange: S.slot, when: window.tarovaeConfirm.when(d, S.slot), need: S.need.trim().replace(/\s+/g, ' '),
-      amount: S.expert.rate, name: S.name.trim(), phone: phone10(S.phone), email: S.email.trim(),
+      timeRange: S.slot, when: C.when(d, S.slot), need: S.need.trim().replace(/\s+/g, ' '),
+      name: S.name.trim(), phone: phone10(S.phone), email: S.email.trim(),
     };
-    const msg = messages(r);
-    // without the automatic key the salon alert opens in WhatsApp (must happen inside the click)
-    const auto = window.tarovaeAuto && window.tarovaeAuto();
-    if (!auto && window.tarovaeWaLink) { const w = window.open(window.tarovaeWaLink(msg.salon), '_blank'); if (w) w.opener = null; }
-    next.disabled = true; next.textContent = 'Booking…';
-    try {
-      if (auto) await window.tarovaeNotify(msg.salon);
-      if (window.tarovaeCustomerNotify) await window.tarovaeCustomerNotify({
-        type: 'expert_booking', booking_id: r.id, name: r.name, customer_whatsapp: '91' + r.phone, email: r.email,
-        service: `${S.expert.name} (${S.expert.role})`, details: r.need, date: r.dateLong, time: r.timeRange,
-        amount: rupee(r.amount), message: msg.customer,
-      });
-    } catch (e) { /* the booking is still shown; the salon alert above already went out */ }
+    // WhatsApp opens with the booking typed to the salon number (+91 7600310169), the customer taps Send.
+    // This runs straight inside the click, so the browser does not block it.
+    window.tarovaeOpenWa(`New expert booking from the ${SALON} website\n\nBooking ID: ${r.id}\nExpert: ${r.expert}\nDate: ${C.dateLong(d)}\nTime: ${C.slot12(S.slot)}\nService needed: ${r.need}\nName: ${r.name}\nWhatsApp: +91 ${r.phone}${r.email ? '\nEmail: ' + r.email : ''}`);
+    // automatic WhatsApp messages too, when Code.gs is connected (js/main.js > TAROVAE_NOTIFY.endpoint)
+    window.tarovaeNotify({
+      type: 'expert_booking', booking_id: r.id, customer_name: r.name, customer_phone: '91' + r.phone, email: r.email,
+      service: `${S.expert.name} (${S.expert.role})`, date: C.dateLong(d), time: C.slot12(S.slot),
+      details: r.need, page: 'about.html',
+    });
     S.result = r; render();
     const done = dialog.querySelector('[data-ok-done]'); if (done) done.focus({ preventScroll: true });
   }
