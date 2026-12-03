@@ -16,9 +16,8 @@ DEPLOY
   Fonts load from Google Fonts, so the server/visitor needs internet access.
 
 CONTACT FORM (contact.html)
-  The form validates in the browser and sends the enquiry to the salon's WhatsApp
-  (see WHATSAPP NOTIFICATIONS below). Optional: set data-endpoint on
-  <form id="contactForm" data-endpoint="https://..."> (Formspree etc.) to also receive it there.
+  The form validates in the browser and sends the enquiry on WhatsApp to the owners and a
+  confirmation to the visitor (see WHATSAPP MESSAGES below).
 
 CONTENT THAT STILL NEEDS THE CLIENT'S REAL DATA
   - services.html: Women, Common Services and Kids tabs (sample services and prices).
@@ -39,8 +38,7 @@ BOOKING MODAL (every "Book Appointment" button)
   - To RECEIVE bookings: set CONFIG.endpoint in js/booking.js to a URL that accepts a JSON POST
     (Formspree, Google Apps Script, your own API). Payload: service, category, price, name, email,
     whatsapp, date, time, consent, source.
-  - Every booking is also sent to the salon's WhatsApp (see WHATSAPP NOTIFICATIONS below).
-  - Sample service names/prices for Brows and Body are placeholders: confirm with the client.
+  - Every booking is also sent on WhatsApp (see WHATSAPP MESSAGES below).
 
 CHANGES (31 Oct 2026, designer feedback)
   - Logo in header and mobile menu is 30px tall; header logo colour is #F4F1EA.
@@ -69,8 +67,7 @@ CHANGES (31 Oct 2026, third round)
   - Booking modal has a close (X) icon on desktop and mobile.
   - Contact page FAQ keeps the accordion design: the first question of each tab is open, the rest
     are closed, and opening one closes the others. Inside an open question, a photo sits beside the
-    answer. All 15 answers use assets/images/faq-thumb.jpg for now: to use a different photo for a
-    question, change its <img src> in contact.html (portrait photo, about 300 x 400 px).
+    answer. 
 
 CHANGES (31 Oct 2026, fourth round)
   - Every button on the site (including the contact form and booking popup) has the same size and
@@ -79,22 +76,99 @@ CHANGES (31 Oct 2026, fourth round)
   - Hover swaps the colours smoothly: light buttons turn dark brand (#1f0302) with light text,
     dark buttons turn light (#F4F1EA) with dark text, outline buttons fill dark with light text.
 
-WHATSAPP NOTIFICATIONS (booking popup + contact form)
-  Alerts go to +91 8160440298 and +91 8780715510. Numbers and keys are at the top of
-  js/main.js (TAROVAE_NOTIFY.numbers).
+WHATSAPP MESSAGES (all forms)
+  See WHATSAPP-SETUP.md. Every form (Book Appointment popup, Book Expert popup, contact form) sends
+  WhatsApp messages through the WhatsApp Cloud API: the owners (8160440298, 8780715510) get all the
+  details, and the visitor gets a confirmation. The sending runs in whatsapp-backend/Code.gs
+  (Google Apps Script); the website only needs its address in js/main.js (TAROVAE_NOTIFY.endpoint).
+  While that address is empty, WhatsApp opens on the visitor's phone with the details for 8160440298.
 
-  A) Automatic (recommended): the alert arrives on BOTH numbers by itself after every submit.
-     Uses the free CallMeBot service. Do this once on EACH of the two phones:
-       1. Open https://www.callmebot.com/blog/free-api-whatsapp-messages/ on that phone.
-       2. Save the CallMeBot number shown there in contacts.
-       3. Send it this WhatsApp message: I allow callmebot to send me messages
-       4. You get a reply with that phone's API key, for example 123456.
-       5. In js/main.js put the key next to that number:  { phone: '918160440298', key: '123456' },
-     Upload the site again. A number without a key gets no automatic alert.
-     Note: CallMeBot's free API is meant for personal use and has no guarantee. For a business-grade
-     setup, the official WhatsApp Business API (through a provider such as Interakt, WATI or Twilio)
-     needs a small backend; ask your developer.
+CHANGES (services rework, client services PDFs, 12 Nov 2026)
+  - Services page follows the client PDFs: every service is a card with its PDF description.
+      Women: Hair (4) + View More: Chemical Hair Treatments (7) and Bride Makeup (2).
+      Men:   Hair (5) + View More: Chemical Hair Treatments (5).
+      Common Services: Manicure & Pedicure (3) + View More: Nail Art, Waxing, Stripless Wax,
+        Body Care, Skin Care, Threading & Facial Waxing, Tan Removing, Hair Care, Head Massage,
+        Hair Colour, Makeup, Advanced Aesthetics. Consultation note below.
+      Kids: Baby Boy Cut and Baby Girl (Under 5 Years).
+  - The price-menu layout, Coming Soon strip and pricing note were removed (not in the design).
+  - Prices come from TAROVAE_price_list.pdf (100 services); the booking popup lists the same 100.
+  - Contact page FAQ: photos removed from the answers.
+  - Long dashes in service names are written as brackets, e.g. "Oil Body Spa (45 min)".
 
-  B) Until a key is set: after submitting, WhatsApp opens on the visitor's phone with all the
-     details already typed to the FIRST number (8160440298), and the visitor taps Send.
-     WhatsApp can only send to one chat at a time this way, so the second number needs option A.
+CHANGES (12 Nov 2026, later)
+  - Services page: the consultation Note box is centred and lines up with the service cards
+    on every screen size, including wide screens.
+  - Price check: all prices on the services page (100), home page (16) and booking popup (100)
+    were checked again against TAROVAE_price_list.pdf. All match.
+
+BOOK EXPERT POPUP (About page, team cards)
+  "Book Appointment" on a team card opens: 1 Select Slot > 2 Service Details > 3 Confirm > success screen.
+  Experts (name, role, experience, rate, photo), slot times and how many days ahead can be booked are
+  at the top of js/expert-booking.js. Each team card picks its expert with data-expert="..." in about.html.
+  On "Confirm & Book Appointment":
+    - The owners get a WhatsApp alert with every detail (see WHATSAPP-SETUP.md).
+    - The customer gets a WhatsApp confirmation with the same details and this note:
+      "Slots are confirmed manually by our team. You will receive your final booking confirmation
+       on WhatsApp shortly."  (The main booking popup sends the same customer message.)
+
+
+CHANGES (12 Nov 2026, popups made consistent)
+  - The photo in the header of both popups (main booking and Book Expert) is removed.
+  - Book Expert now uses the same day and time step as the main booking popup:
+    "Select Preferred Day & Time" with Today / Tomorrow / Next Day and the same time slots
+    (09:00 - 10:00 ... 21:00 - 22:00), same colours, same progress ticks, same buttons
+    (Close / Go Back / Proceed).
+  - Time slots in both popups use the design colours: light gold slots, the chosen slot has a
+    dark border.
+
+CHANGES (12 Nov 2026, team slider + colours)
+  - About page "Meet Our Expert Team" is a smooth endless slider with dots underneath: it glides to
+    the next card every 3.5 seconds and loops without any jump. Click a dot to go to that expert,
+    drag with the mouse or swipe on a phone. It pauses while the mouse is over it, while someone
+    drags or swipes it, and while a booking popup is open. Speed: AUTOPLAY_MS in js/main.js.
+  - Pure white (#fff) is no longer used anywhere: every white is the brand light colour #F4F1EA,
+    including the booking popup, the category icons and the footer logo.
+
+CHANGES (15 Nov 2026, Appointment Confirmed card)
+  - Both booking popups (main "Book Appointment" and "Book Expert") now end on the same
+    "Appointment Confirmed!" card, built exactly from the design (Book Appointment 7): check badge with
+    sparkles, Service + Date & Time box, Booking Details (Booking ID, Mobile Number, Email ID,
+    Total Amount) and a Done button. The card is made in one place: tarovaeConfirm in js/main.js,
+    styles .ok-* in css/booking.css. Email ID is shown only when the customer typed one.
+  - Booking ID format: TARO + YYMMDD of the appointment + 2 digits (e.g. TARO26111661). The same ID
+    is in the salon WhatsApp alert and the customer message.
+  - Main popup: when the automatic WhatsApp key is not set, WhatsApp opens with the booking for the
+    salon as soon as the customer confirms (same as the Book Expert popup), so the success card only
+    needs the Done button.
+
+CHANGES (15 Nov 2026, WhatsApp Cloud API)
+  - All three forms now send WhatsApp messages through the official WhatsApp Cloud API:
+    owners get the booking or enquiry, the visitor gets a confirmation. Setup: WHATSAPP-SETUP.md.
+  - whatsapp-backend/Code.gs replaces the old apps-script.gs and the CallMeBot option.
+  - Contact form: the phone field now asks for a WhatsApp number and checks it is a valid mobile.
+
+CHANGES (15 Nov 2026, one-click WhatsApp setup)
+  - whatsapp-backend/Code.gs has a setupEverything function: with the Meta access token pasted into
+    SETUP_TOKEN, one run checks the token, finds the WhatsApp number, creates the 4 templates, makes
+    a bookings sheet and sends a test message. See "Quick setup" in WHATSAPP-SETUP.md.
+  - Never upload a copy of the script that contains the token to the website.
+
+CHANGES (23 Nov 2026, version 24)
+  - Forms no longer open WhatsApp on the visitor's phone. Every form (Book Appointment popup, Book
+    Expert popup, contact form, and every "Book Appointment" button that opens the popup) sends the
+    details to the Google Apps Script (whatsapp-backend/Code.gs), and the script sends the WhatsApp
+    messages to both owners and the visitor. Paste the script's web app URL (ends in /exec) into
+    TAROVAE_NOTIFY.endpoint at the top of js/main.js. Until then the forms show
+    "Online requests are being set up. Please call us on +91 7600310169."
+  - All prices removed from the whole site: the price on every service card (Home and Services),
+    the Consultation charges note under Common Services, the prices in the booking popup service
+    list, the expert's rate per hour and the "Price can vary" note in the Book Expert popup, and the
+    Total Amount row on the Appointment Confirmed card. Service cards now have one centred
+    "Book Appointment" link, and the whole gold bar is clickable.
+  - WhatsApp messages no longer contain an amount. The two booking templates have new names
+    (tarovae_new_booking_alert, tarovae_booking_request_received): run setupEverything once more
+    and deploy a new version (see WHATSAPP-SETUP.md).
+  - "Your beauty, your moment." contact image (Home, About, Services, Contact): square corners on
+    every screen size, and the image always touches the left edge of the screen; on screens wider
+    than 1440px it grows to the left, so the text stays where it was.

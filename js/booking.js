@@ -11,18 +11,138 @@
     // Set this to a URL (Formspree, your API, Google Apps Script …) to receive bookings as JSON via POST.
     // While empty, the success screen gives the customer a "Send on WhatsApp" button instead.
     endpoint: '',
-    // WhatsApp number and automatic alerts are set once for the whole site in js/main.js (TAROVAE_NOTIFY)
-    whatsapp: (window.TAROVAE_NOTIFY && window.TAROVAE_NOTIFY.whatsapp) || '918160440298',
     salonName: 'TÁROVAÉ',
   };
 
-  // Categories and services. Prices are in rupees. Edit freely.
+  // Categories and services: generated from the client services PDFs.
+  // Each service: [name]. A plain string starts a group heading.
   const CATEGORIES = {
-    hair:   { label: 'Hair',   items: [['Hair & Styling', 799], ['Haircut', 1000], ['Beard', 800], ['Clean Shave', 700], ['Styling', 500], ['Shampoo & Conditioning', 800], ['Hair Spa', 1500], ['Keratin Treatment', 5000], ['Hair Colour', 3500], ['Keratin', 5000], ['Botox', 6000], ['Smoothening', 5000], ['Kera Smooth', 7000], ['Perming', 5000]] },
-    skin:   { label: 'Skin',   items: [['Face Treatment', 2000], ['Microneedling', 2000], ['Dermaplaning', 2000], ['Radio Frequency (RF)', 2000]] },
-    nails:  { label: 'Nails',  items: [['Classic Manicure & Pedicure', 1500], ['Premium Manicure & Pedicure', 2000], ['Luxury Manicure & Pedicure', 3000], ['Classic Manicure', 800], ['Pedicure', 1000], ['Gel Polish', 1200], ['Nail Extensions', 2500]] },
-    brows:  { label: 'Brows',  items: [['Brow Shaping', 300], ['Brow Tint', 400], ['Brow Lamination', 1500]] },
-    body:   { label: 'Body',   items: [['Body Massage', 1500], ['Body Polishing', 2500], ['Back Cleanup', 1200]] },
+    hair: { label: 'Hair', items: [
+      'Hair: Women',
+      ['Haircut & Styling'],
+      ['Haircut (Women)'],
+      ['Fringe / Flick'],
+      ['Shampoo & Conditioning (Women)'],
+      'Hair: Men',
+      ['Haircut (Men)'],
+      ['Beard'],
+      ['Clean Shave'],
+      ['Styling (Men)'],
+      ['Shampoo & Conditioning (Men)'],
+      'Hair: Kids',
+      ['Baby Boy Cut'],
+      ['Baby Girl (Under 5 Years)'],
+      'Chemical Treatments: Women',
+      ['Keratin (Women)'],
+      ['Botox (Women)'],
+      ['Smoothening (Women)'],
+      ['Kera Smooth (Women)'],
+      ['Nanoplastia'],
+      ['Perming (Women)'],
+      ['Olaplex Treatment'],
+      'Chemical Treatments: Men',
+      ['Keratin (Men)'],
+      ['Botox (Men)'],
+      ['Smoothening (Men)'],
+      ['Kera Smooth (Men)'],
+      ['Perming (Men)'],
+      'Hair Care',
+      ['Scalp Treatment'],
+      ['Absolute Intense Repair'],
+      ['Vitamino Acidic Sealer'],
+      ['Plex Treatment'],
+      'Head Massage',
+      ['Dry Head Massage (45 min)'],
+      ['Oil Head Massage (45 min)'],
+      'Hair Colour',
+      ['INOA / Majirel Root (Men / Women)'],
+      ['INOA / Majirel Global (Men / Women)'],
+      ['Global Colour'],
+      ['Balayage / Ombre'],
+      ['Crown Highlights'],
+      ['Full Head Highlights'],
+      ['Beard Colour (Men)']] },
+    skin: { label: 'Skin', items: [
+      'Skin Care',
+      ['Signature Facial'],
+      ['Glass Skin Facial'],
+      ['De-Tan Facial'],
+      ['Acne Control Facial'],
+      ['Anti-Ageing Facial'],
+      ['Casmara Facial'],
+      ['Mi-Joo Facial'],
+      'Advanced Aesthetics',
+      ['Oxygen Facial'],
+      ['LED Facial Therapy'],
+      ['Carbon Treatment'],
+      ['Hydrafacial'],
+      ['Dermaplaning'],
+      ['Chemical Peel'],
+      ['Microneedling'],
+      ['Skin Rejuvenation'],
+      ['Pigmentation Protocol'],
+      ['Acne & Acne-Scar Protocol'],
+      ['Galvanic Treatment'],
+      ['High Frequency'],
+      ['Microdermabrasion'],
+      ['Hand & Feet Treatment'],
+      'Tan Removing',
+      ['Tan Removing (Face)']] },
+    nails: { label: 'Nails', items: [
+      'Manicure & Pedicure',
+      ['Classic Manicure & Pedicure'],
+      ['Premium Manicure & Pedicure'],
+      ['Luxury Manicure & Pedicure'],
+      'Nail Art',
+      ['Gel Polish / Gel Paint'],
+      ['Gel Nail Extensions'],
+      ['Acrylic Nail Extensions'],
+      ['Soft Gel / Gel-X Extensions'],
+      ['French Tips'],
+      ['Chrome Finish'],
+      ['Glitter Finish'],
+      ['Nail Art'],
+      ['Nail Repair'],
+      ['Extension Removal']] },
+    brows: { label: 'Threading', items: [
+      'Threading & Facial Waxing',
+      ['Eyebrow'],
+      ['Upper Lip / Forehead / Chin / Lower Lip'],
+      ['Threading (Men)'],
+      ['Full Face Threading'],
+      ['Stripless Wax (Eyebrows)'],
+      ['Stripless Wax (Upper Lip / Chin / Nose)'],
+      ['Stripless Wax (Side Locks)'],
+      ['Stripless Full Face Wax']] },
+    body: { label: 'Body', items: [
+      'Waxing',
+      ['Full Arms Waxing'],
+      ['Full Legs Waxing'],
+      ['Underarms Waxing'],
+      ['Full Front & Back Waxing'],
+      ['Full Body Wax'],
+      'Stripless Wax',
+      ['Underarms Stripless Wax'],
+      ['Full Legs Stripless Wax'],
+      ['Full Arms Stripless Wax'],
+      ['Full Front & Back Stripless Wax'],
+      ['Full Body Stripless Wax'],
+      'Body Care',
+      ['Oil Body Spa (45 min)'],
+      ['Signature Body Polishing (60 min)'],
+      ['Customised Body Polishing (60 min)'],
+      'Tan Removing',
+      ['Tan Removing (Full Body)']] },
+    makeup: { label: 'Makeup', items: [
+      'Makeup',
+      ['Signature Makeup'],
+      ['Party Makeup'],
+      ['Engagement Makeup'],
+      ['HD Makeup'],
+      ['Airbrush Makeup'],
+      'Bridal Makeup',
+      ['Signature Bridal'],
+      ['Couture Bridal']] },
   };
   const SLOTS = ['09:00 - 10:00', '11:00 - 12:00', '12:00 - 13:00', '13:00 - 14:00', '14:00 - 15:00', '15:00 - 16:00', '16:00 - 17:00', '17:00 - 18:00', '18:00 - 19:00', '19:00 - 20:00', '20:00 - 21:00', '21:00 - 22:00'];
   const CONSENTS = [
@@ -35,7 +155,8 @@
   const DONE = 5; // success screen
 
   /* ---------- helpers ---------- */
-  const rupee = n => '₹' + Number(n).toLocaleString('en-IN');
+  const opts = k => CATEGORIES[k].items.filter(Array.isArray);          // services only (no group headings)
+  const pick = it => { S.service = it[0]; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ordinal = d => d + (d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th');
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -55,7 +176,7 @@
   const firstOpenDay = () => (SLOTS.some(s => slotOpen(0, s)) ? 0 : 1);
 
   /* ---------- state ---------- */
-  const fresh = () => ({ step: 1, cat: 'hair', service: 'Hair & Styling', price: 799, name: '', email: '', phone: '', day: firstOpenDay(), slot: null, consent: [false, false, false, false], result: null });
+  const fresh = () => ({ step: 1, cat: 'hair', service: CATEGORIES.hair.items[1][0], name: '', email: '', phone: '', day: firstOpenDay(), slot: null, consent: [false, false, false, false], result: null });
   let S = fresh();
   let opener = null;
 
@@ -69,21 +190,17 @@
         <h2 class="bk-title" id="bkTitle">Book Your<br>Appointment ${SPARK}</h2>
         <span class="bk-spark s" style="left:193px;top:60px;width:6px;height:6px">${SPARK}</span><span class="bk-spark s" style="left:197px;top:85px;width:5px;height:5px">${SPARK}</span>
         <p class="bk-sub">Choose your preferred service, expert and<br class="bk-br"> time. We’ll take care of the rest.</p>
-        <div class="bk-art" aria-hidden="true"><img src="assets/images/booking-arch.png" alt="" width="190" height="160">
-          <span class="bk-spark" style="left:33px;top:42px;width:7px;height:7px">${SPARK}</span>
-          <span class="bk-spark" style="left:147px;top:13px;width:7px;height:7px">${SPARK}</span>
-          <span class="bk-spark" style="left:150px;top:45px;width:6px;height:6px">${SPARK}</span>
-        </div>
         <button class="bk-x" type="button" data-bk-close aria-label="Close booking"></button>
       </header>
       <ol class="bk-steps" id="bkSteps" aria-label="Booking progress"></ol>
       <div class="bk-box" id="bkBox" aria-live="polite"></div>
       <div class="bk-actions"><button type="button" class="bk-btn bk-btn--ghost" id="bkBack"></button><button type="button" class="bk-btn bk-btn--primary" id="bkNext"></button></div>
       <div class="bk-pad"></div>
+      <div class="bk-ok" id="bkOk" hidden></div>
     </div>`;
   document.body.appendChild(root);
   const $ = s => root.querySelector(s);
-  const box = $('#bkBox'), back = $('#bkBack'), next = $('#bkNext'), stepsEl = $('#bkSteps'), dialog = $('.bk-dialog');
+  const box = $('#bkBox'), back = $('#bkBack'), next = $('#bkNext'), stepsEl = $('#bkSteps'), dialog = $('.bk-dialog'), okBox = $('#bkOk');
 
   // stepper skeleton
   stepsEl.innerHTML = STEP_NAMES.map((n, i) => `${i ? '<li class="bk-line" aria-hidden="true"></li>' : ''}<li class="bk-step" data-i="${i + 1}"><span class="bk-dot">${i + 1}${CHECK}</span><span class="bk-label">${n}</span></li>`).join('');
@@ -105,7 +222,7 @@
 
   function valid() {
     if (S.step === 1) return true;
-    if (S.step === 2) return S.name.trim().length > 1 && S.phone.replace(/\D/g, '').length >= 10 && (!S.email || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(S.email.trim()));
+    if (S.step === 2) return S.name.trim().length > 1 && window.tarovaePhoneOk(S.phone) && (!S.email || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(S.email.trim()));
     if (S.step === 3) return S.slot !== null;
     if (S.step === 4) return S.consent.every(Boolean);
     return true;
@@ -121,8 +238,8 @@
       <h3 class="bk-eyebrow">Choose a service category</h3>
       <div class="bk-cats" role="radiogroup" aria-label="Service category">${Object.entries(CATEGORIES).map(([k, c]) => `<button type="button" class="bk-cat" role="radio" aria-checked="${k === S.cat}" data-cat="${k}"><img src="${catIcon(k, k === S.cat)}" alt="" width="24" height="24"><span>${c.label}</span></button>`).join('')}</div>
       <div class="bk-service"><span class="bk-lbl" id="bkSvcLbl">Service</span>
-        <div class="bk-select" id="bkSelect"><button type="button" class="bk-select-btn" id="bkSelBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="bkSvcLbl bkSelBtn"><span>${esc(S.service)}</span><span class="pr">${rupee(S.price)}</span>${CHEV}</button>
-          <ul class="bk-list" role="listbox" aria-labelledby="bkSvcLbl" tabindex="-1">${cat.items.map(([n, p]) => `<li role="option" data-n="${esc(n)}" data-p="${p}" aria-selected="${n === S.service}"><span>${esc(n)}</span><b>${rupee(p)}</b></li>`).join('')}</ul></div></div></div>`;
+        <div class="bk-select" id="bkSelect"><button type="button" class="bk-select-btn" id="bkSelBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="bkSvcLbl bkSelBtn"><span>${esc(S.service)}</span>${CHEV}</button>
+          <ul class="bk-list" role="listbox" aria-labelledby="bkSvcLbl" tabindex="-1">${cat.items.map(it => typeof it === 'string' ? `<li class="bk-grp" role="presentation">${esc(it)}</li>` : `<li role="option" data-n="${esc(it[0])}" aria-selected="${it[0] === S.service}"><span>${esc(it[0])}</span></li>`).join('')}</ul></div></div></div>`;
     if (S.step === 2) return `<div class="bk-pane"><div class="bk-grid2">
       <label class="bk-field" data-f="name"><span class="bk-lbl">Full Name*</span><input class="bk-in" name="name" type="text" autocomplete="name" placeholder="eg. Aman Gupta" value="${esc(S.name)}"><span class="bk-err">Please enter your full name.</span></label>
       <label class="bk-field" data-f="email"><span class="bk-lbl">Enter Your Email</span><input class="bk-in" name="email" type="email" autocomplete="email" placeholder="eg. aman.gupta@gmail.com" value="${esc(S.email)}"><span class="bk-err">Please enter a valid email.</span></label>
@@ -138,16 +255,23 @@
     if (S.step === 4) return `<div class="bk-pane"><h3 class="bk-h">Give Your Consent</h3>
       <p class="bk-sub2">For your safety and comfort, please review and confirm the following.</p>
       <ul class="bk-consents">${CONSENTS.map((t, i) => `<li><label class="bk-consent"><input type="checkbox" data-c="${i}" ${S.consent[i] ? 'checked' : ''}><span class="bk-cb">${CHECK}</span><span>${esc(t)}</span></label></li>`).join('')}</ul></div>`;
-    // success
-    const d = days()[S.day];
-    const sent = live();
-    return `<div class="bk-pane bk-done"><div class="big">${CHECK}</div><h3>${sent ? 'Booking Request Sent' : 'Your Booking Request is Ready'}</h3>
-      <p class="msg">${sent ? 'Thank you! We will confirm your slot on your WhatsApp number shortly.' : 'Tap “Send on WhatsApp” to share it with us and confirm your slot.'}</p>
-      <ul class="bk-sum"><li><span>Service</span><b>${esc(S.service)} · ${rupee(S.price)}</b></li><li><span>Date &amp; time</span><b>${d.text}, ${S.slot}</b></li><li><span>Name</span><b>${esc(S.name)}</b></li><li><span>WhatsApp</span><b>${esc(S.phone)}</b></li></ul></div>`;
+    return '';
   }
 
   function render(focus = true) {
     S.step = Math.min(S.step, DONE);
+    // booking done: show only the "Appointment Confirmed!" card
+    root.classList.toggle('is-done', S.step === DONE);
+    okBox.hidden = S.step !== DONE;
+    dialog.setAttribute('aria-labelledby', S.step === DONE ? 'okTitle' : 'bkTitle');
+    if (S.step === DONE) {
+      const r = S.result;
+      okBox.innerHTML = window.tarovaeConfirm.html({ service: r.payload.service, when: r.when, id: r.id, mobile: r.mobile, email: r.payload.email });
+      dialog.scrollTop = 0;
+      const done = okBox.querySelector('[data-ok-done]'); if (done) done.focus({ preventScroll: true });
+      return;
+    }
+    okBox.innerHTML = '';
     root.classList.toggle('is-select', S.step === 1);
     box.innerHTML = stepHTML();
     paintStepper();
@@ -155,14 +279,12 @@
     back.style.display = '';
     if (S.step === 1) { back.textContent = 'Close'; next.textContent = 'Book Appointment'; }
     else if (S.step === 4) { back.textContent = 'Go Back'; next.textContent = 'Confirm Booking'; }
-    else if (S.step === DONE) { back.textContent = 'Done'; next.textContent = live() ? 'Close' : 'Send on WhatsApp'; if (live()) next.style.display = 'none'; else next.style.display = ''; }
     else { back.textContent = 'Go Back'; next.textContent = 'Proceed'; }
-    if (S.step !== DONE) next.style.display = '';
+    next.style.display = '';
     next.disabled = !valid();
     if (focus) { const t = box.querySelector('.bk-in') || box.querySelector('.bk-pane'); if (t) { t.setAttribute('tabindex', t.matches('.bk-pane') ? '-1' : '0'); if (!matchMedia('(max-width:600px)').matches || S.step !== 2) t.focus({ preventScroll: true }); } }
     dialog.scrollTop = 0;
   }
-  const live = () => !!(S.result && S.result.sent);
 
   /* ---------- open / close ---------- */
   function open(ctx) {
@@ -170,10 +292,10 @@
       if (ctx.category && CATEGORIES[ctx.category]) S.cat = ctx.category;
       if (ctx.service) {
         let found = null, foundCat = null;
-        for (const [k, c] of Object.entries(CATEGORIES)) { const it = c.items.find(i => i[0].toLowerCase() === ctx.service.toLowerCase()); if (it) { found = it; foundCat = k; break; } }
-        if (found) { S.cat = foundCat; S.service = found[0]; S.price = ctx.price || found[1]; }
-        else { CATEGORIES[S.cat].items.unshift([ctx.service, ctx.price || 0]); S.service = ctx.service; S.price = ctx.price || 0; }
-      } else if (ctx.category) { const it = CATEGORIES[S.cat].items[0]; S.service = it[0]; S.price = it[1]; }
+        for (const k of Object.keys(CATEGORIES)) { const it = opts(k).find(i => i[0].toLowerCase() === ctx.service.toLowerCase()); if (it) { found = it; foundCat = k; break; } }
+        if (found) { S.cat = foundCat; pick(found); }
+        else { const it = [ctx.service]; CATEGORIES[S.cat].items.unshift(it); pick(it); }
+      } else if (ctx.category) { pick(opts(S.cat)[0]); }
     }
     if (S.result) S = Object.assign(fresh(), { name: S.name, email: S.email, phone: S.phone });
     S.step = 1; S.day = S.slot ? S.day : firstOpenDay();
@@ -191,28 +313,29 @@
 
   /* ---------- submit ---------- */
   async function submit() {
+    const C = window.tarovaeConfirm;
     const d = days()[S.day];
-    const payload = { service: S.service, category: CATEGORIES[S.cat].label, price: S.price, name: S.name.trim(), email: S.email.trim(), whatsapp: S.phone.trim(), date: d.text, time: S.slot, consent: true, source: location.pathname.split('/').pop() || 'index.html' };
+    const id = C.id(d.date);
+    const data = {
+      type: 'booking', booking_id: id, customer_name: S.name.trim(), customer_phone: S.phone.trim(), email: S.email.trim(),
+      service: S.service, date: C.dateLong(d.date), time: C.slot12(S.slot),
+      details: `${CATEGORIES[S.cat].label} service, consent given`, page: location.pathname.split('/').pop() || 'index.html',
+    };
     next.disabled = true; const prev = next.textContent; next.textContent = 'Booking…';
     try {
-      if (CONFIG.endpoint) {
-        const res = await fetch(CONFIG.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
+      if (CONFIG.endpoint) {   // optional extra copy to your own API
+        const res = await fetch(CONFIG.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
         if (!res.ok) throw new Error('bad response');
       }
-      // WhatsApp alert to the salon (automatic when the CallMeBot key is set in js/main.js)
-      const alert = `New booking from the ${CONFIG.salonName} website\n\nService: ${payload.service} (${rupee(payload.price)})\nDate: ${payload.date}\nTime: ${payload.time}\nName: ${payload.name}\nWhatsApp: ${payload.whatsapp}${payload.email ? '\nEmail: ' + payload.email : ''}`;
-      const sent = window.tarovaeNotify ? await window.tarovaeNotify(alert) : false;
-      S.result = { payload, sent }; S.step = DONE; render();
+      // owners get every detail, the customer gets a confirmation (js/main.js > whatsapp-backend/Code.gs)
+      await window.tarovaeSend(data);
+      S.result = { payload: { service: data.service, email: data.email }, id, when: C.when(d.date, S.slot), mobile: C.phone(data.customer_phone) };
+      S.step = DONE; render();
     } catch (e) {
       next.textContent = prev; next.disabled = false;
-      const m = document.createElement('p'); m.className = 'bk-err'; m.style.cssText = 'display:block;text-align:center;margin:10px 24px 0'; m.textContent = 'Sorry, we could not complete the booking. Please try again or call +91 7600310169.';
-      dialog.querySelector('.bk-actions').after(m); setTimeout(() => m.remove(), 6000);
+      const m = document.createElement('p'); m.className = 'bk-err'; m.style.cssText = 'display:block;text-align:center;margin:10px 24px 0'; m.textContent = window.tarovaeSendError(e);
+      dialog.querySelector('.bk-actions').after(m); setTimeout(() => m.remove(), 7000);
     }
-  }
-  function whatsappLink() {
-    const p = S.result.payload;
-    const msg = `Hello ${CONFIG.salonName}, I would like to book an appointment.\n\nService: ${p.service} (${rupee(p.price)})\nDate: ${p.date}\nTime: ${p.time}\nName: ${p.name}\nWhatsApp: ${p.whatsapp}${p.email ? '\nEmail: ' + p.email : ''}`;
-    return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
   }
 
   /* ---------- events ---------- */
@@ -222,11 +345,10 @@
   });
   next.addEventListener('click', () => {
     if (next.disabled) return;
-    if (S.step === DONE) { if (!live()) window.open(whatsappLink(), '_blank', 'noopener'); return; }
     if (S.step === 4) return submit();
     S.step += 1; render();
   });
-  root.addEventListener('click', e => { if (e.target.closest('[data-bk-close]')) close(); });
+  root.addEventListener('click', e => { if (e.target.closest('[data-bk-close], [data-ok-done]')) close(); });
   document.addEventListener('keydown', e => {
     if (!root.classList.contains('open')) return;
     if (e.key === 'Escape') { const sel = root.querySelector('.bk-select.open'); if (sel) { sel.classList.remove('open'); sel.querySelector('.bk-select-btn').setAttribute('aria-expanded', 'false'); } else close(); }
@@ -241,11 +363,11 @@
   // delegated events inside the box
   box.addEventListener('click', e => {
     const cat = e.target.closest('[data-cat]');
-    if (cat) { S.cat = cat.dataset.cat; const it = CATEGORIES[S.cat].items[0]; S.service = it[0]; S.price = it[1]; render(false); box.querySelector(`[data-cat="${S.cat}"]`).focus({ preventScroll: true }); return; }
+    if (cat) { S.cat = cat.dataset.cat; pick(opts(S.cat)[0]); render(false); box.querySelector(`[data-cat="${S.cat}"]`).focus({ preventScroll: true }); return; }
     const selBtn = e.target.closest('#bkSelBtn');
     if (selBtn) { const w = selBtn.parentElement; const o = !w.classList.contains('open'); w.classList.toggle('open', o); selBtn.setAttribute('aria-expanded', o); return; }
     const opt = e.target.closest('li[role=option]');
-    if (opt) { S.service = opt.dataset.n; S.price = +opt.dataset.p; render(false); box.querySelector('#bkSelBtn').focus({ preventScroll: true }); return; }
+    if (opt) { pick(opts(S.cat).find(i => i[0] === opt.dataset.n)); render(false); box.querySelector('#bkSelBtn').focus({ preventScroll: true }); return; }
     const day = e.target.closest('[data-day]');
     if (day) { S.day = +day.dataset.day; if (S.slot && !slotOpen(S.day, S.slot)) S.slot = null; S.slot = null; render(false); next.disabled = !valid(); return; }
     const slot = e.target.closest('[data-slot]');
@@ -271,7 +393,7 @@
   function validateField(el) {
     const f = el.closest('.bk-field'); let ok = true; const v = el.value.trim();
     if (el.name === 'name') ok = v.length > 1;
-    if (el.name === 'phone') ok = v.replace(/\D/g, '').length >= 10;
+    if (el.name === 'phone') ok = window.tarovaePhoneOk(v);
     if (el.name === 'email') ok = !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
     f.classList.toggle('invalid', !ok && (v.length > 0 || el.name !== 'email'));
     if (!ok && v.length === 0 && el.name !== 'email') f.classList.remove('invalid'); // don't nag on empty-untouched
@@ -281,21 +403,21 @@
   const BOOK_RE = /^(book\s+(an\s+)?appointment(\s+now)?|book\s+now)$/i;
   document.addEventListener('click', e => {
     const t = e.target.closest('a, button');
-    if (!t || t.closest('.bk') || t.closest('.f-submit') || t.type === 'submit') return;
+    if (!t || t.closest('.bk') || t.closest('.f-submit') || t.type === 'submit' || t.closest('[data-expert]')) return;
     const text = t.textContent.replace(/\s+/g, ' ').trim();
     if (!BOOK_RE.test(text) && !t.hasAttribute('data-book')) return;
     e.preventDefault();
     let ctx = null;
     const card = t.closest('.card, .s-card');
-    if (card) {
-      const h = card.querySelector('h3'); const pr = card.querySelector('.card-foot span');
+    const svc = t.closest('[data-bk-service]');
+    if (svc) ctx = { service: svc.dataset.bkService };
+    else if (card) {
+      const h = card.querySelector('h3');
       const grid = card.closest('[data-bk-cat]');
       const lab = card.closest('.s-panel') && card.closest('.s-panel').querySelector('.s-label');
       const label = grid ? grid.dataset.bkCat : lab ? lab.textContent.trim().toLowerCase() : (card.closest('.panel') ? 'skin' : '');
-      const num = pr && pr.textContent.match(/\d[\d,]*/); // first price (also for ranges and "Starting from")
-      const price = num ? parseInt(num[0].replace(/,/g, ''), 10) : 0;
-      const cat = CATEGORIES[label] ? label : (card.closest('.panel') ? ({ 'panel-nails': 'nails', 'panel-makeup': 'brows', 'panel-hair': 'hair', 'panel-skin': 'skin' }[card.closest('.panel').id] || 'skin') : undefined);
-      if (h) ctx = { service: card.dataset.bkService || h.textContent.trim(), price, category: cat };
+      const cat = CATEGORIES[label] ? label : (card.closest('.panel') ? ({ 'panel-nails': 'nails', 'panel-makeup': 'makeup', 'panel-hair': 'hair', 'panel-skin': 'skin' }[card.closest('.panel').id] || 'skin') : undefined);
+      if (h) ctx = { service: card.dataset.bkService || h.textContent.trim(), category: cat };
     }
     open(ctx);
   });
