@@ -49,6 +49,7 @@
 .xb-expert-txt { flex: 1; min-width: 0; }
 .xb-expert-txt b { display: block; font-size: 17px; font-weight: 600; line-height: 24px; color: var(--xb-dark); }
 .xb-expert-txt span { display: block; margin-top: 2px; font-size: 12.5px; line-height: 18px; color: var(--xb-muted); }
+.xb-rate { flex: none; padding-left: 16px; border-left: 1px solid #d9cfc4; font-size: 17px; font-weight: 600; color: var(--xb-dark); white-space: nowrap; }
 
 /* day + time (same as the main booking popup) */
 .xb-days { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 11px; }
@@ -120,6 +121,7 @@
   .xb-expert { gap: 12px; padding: 12px; }
   .xb-expert img { width: 52px; height: 52px; }
   .xb-expert-txt b { font-size: 15px; }
+  .xb-rate { padding-left: 10px; font-size: 14px; }
   .xb-sum { flex-wrap: wrap; gap: 8px 12px; font-size: 12.5px; }
   .xb-sum i { display: none; }
   .xb-grid2 { grid-template-columns: 1fr; }

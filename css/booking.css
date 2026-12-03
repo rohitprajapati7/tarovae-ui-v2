@@ -64,8 +64,8 @@ html.bk-lock { overflow: hidden; }
 .bk-service { margin-top: 21px; }
 .bk-select { position: relative; margin-top: 5px; }
 .bk-select-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 37px; padding: 0 12px 0 13px; border: 1px solid var(--bk-line); border-radius: 6px; background: var(--bk-bg); font-family: "Inter", sans-serif; font-size: 14.5px; color: var(--bk-ink); text-align: left; }
-.bk-select-btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bk-select-btn svg { flex: none; margin-left: 12px; width: 12px; height: 12px; color: #6b1f1f; transition: transform .3s; }
+.bk-select-btn .pr { margin-left: auto; margin-right: 12px; font-weight: 600; color: var(--bk-dark); }
+.bk-select-btn svg { width: 12px; height: 12px; color: #6b1f1f; transition: transform .3s; }
 .bk-select.open .bk-select-btn svg { transform: rotate(180deg); }
 .bk-list { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); max-height: 236px; margin: 0; padding: 4px; overflow-y: auto; list-style: none; background: #fffdf8; border: 1px solid var(--bk-line); border-radius: 8px; box-shadow: 0 12px 30px rgba(31, 3, 2, .16); display: none; scrollbar-width: thin; }
 .bk-select.open .bk-list { display: block; animation: bkIn .25s both; }
@@ -74,6 +74,8 @@ html.bk-lock { overflow: hidden; }
 .bk-list li[aria-selected="true"] { font-weight: 600; }
 .bk-list li.bk-grp { display: block; padding: 10px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--bk-maroon); cursor: default; }
 .bk-list li.bk-grp:hover { background: none; }
+.bk-list li b { flex: none; white-space: nowrap; }
+.bk-list li b { font-weight: 600; }
 
 /* step 2 */
 .bk-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
@@ -173,6 +175,7 @@ html.bk-lock { overflow: hidden; }
 .ok-details li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-height: 33px; }
 .ok-details li span { flex: none; font-size: 13px; font-weight: 500; line-height: 18px; color: rgba(31, 3, 2, .5); }
 .ok-details li b { min-width: 0; font-size: 14px; font-weight: 500; line-height: 20px; color: #1f0302; text-align: right; overflow-wrap: anywhere; }
+.ok-details li.ok-total b { font-size: 16px; font-weight: 600; line-height: 22px; }
 
 .ok-done { display: flex; align-items: center; justify-content: center; width: 100%; height: 45px; margin-top: 25px; padding: 0 20px; background: #1f0302; color: #f4f1ea; border: 1px solid rgba(0, 0, 0, .1); border-radius: 4px; font-family: "Poppins", sans-serif; font-size: 16px; font-weight: 500; line-height: 24px; cursor: pointer; transition: background-color .3s ease, color .3s ease, border-color .3s ease; }
 .ok-done:hover { background: #f4f1ea; color: #1f0302; border-color: #1f0302; }

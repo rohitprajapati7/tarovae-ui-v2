@@ -81,12 +81,12 @@
 </section>
 
 <section class="c-form" id="form">
-  <form id="contactForm" novalidate>
+  <form id="contactForm" novalidate data-endpoint="" data-mailto="tarovaebeauty@gmail.com">
     <div class="f-grid">
       <label class="f-field"><span>First Name *</span><input type="text" name="first_name" autocomplete="given-name" required><em class="f-err">Please enter your first name.</em></label>
       <label class="f-field"><span>Last Name *</span><input type="text" name="last_name" autocomplete="family-name" required><em class="f-err">Please enter your last name.</em></label>
       <label class="f-field"><span>Email *</span><input type="email" name="email" autocomplete="email" required><em class="f-err">Please enter a valid email.</em></label>
-      <label class="f-field"><span>Phone Number *</span><input type="tel" name="phone" placeholder="Your WhatsApp number" autocomplete="tel" inputmode="tel" required><em class="f-err">Please enter a valid 10-digit WhatsApp number.</em></label>
+      <label class="f-field"><span>Phone Number *</span><input type="tel" name="phone" placeholder="(###) ###-####" autocomplete="tel" inputmode="tel" required><em class="f-err">Please enter a valid phone number.</em></label>
       <label class="f-field"><span>Reason for contacting *</span><select name="reason" required><option>Consultation</option><option>Skin Treatment</option><option>Hair Service</option><option>Makeup</option><option>Other</option></select></label>
       <label class="f-field"><span>Location</span><select name="location"><option value="" selected>Select Location</option><option>New Shahibaug, Ahmedabad</option></select></label>
       <label class="f-field full"><span>Your Message *</span><textarea name="message" placeholder="Type your message here" required></textarea><em class="f-err">Please write a short message.</em></label>

@@ -1,40 +1,37 @@
 // =====================================================
-// WHATSAPP for every form (Book Appointment popup, Book Expert popup, contact form)
-//   endpoint : web app address of whatsapp-backend/Code.gs (Google Apps Script + WhatsApp Cloud API),
-//              the URL that ends in /exec. Every submit is sent there, and the script sends the
-//              WhatsApp messages: the owners get all the details and the customer gets a confirmation.
-//              Owner numbers, message templates and the Meta token stay in the script, never here.
+// WHATSAPP NOTIFICATIONS for every form (booking popup + contact form)
+//   numbers : the salon numbers that receive the alerts (country code + number, no + or spaces).
+//   key     : CallMeBot API key of THAT number. Each number gets its own key (see README).
+//             With a key, the alert reaches that number automatically after every submit.
+//   While no key is set, the form opens WhatsApp on the visitor's phone with the message
+//   ready for the FIRST number, and the visitor taps Send.
 // =====================================================
 window.TAROVAE_NOTIFY = {
-  endpoint: '',   // paste the Code.gs web app URL here, e.g. 'https://script.google.com/macros/s/XXXX/exec'
+  numbers: [
+    { phone: '918160440298', key: '' },
+    { phone: '918780715510', key: '' },
+  ],
+  // Customer WhatsApp confirmation: web address of the small WhatsApp Business API script
+  // (whatsapp-backend/apps-script.gs, see README). Empty = no message to the customer.
+  customerEndpoint: '',
 };
-// A WhatsApp number we can message: 10-digit Indian mobile (optionally with +91 / 0), or a number with country code
-window.tarovaePhoneOk = v => {
-  let d = String(v || '').replace(/\D/g, '');
-  if (d.length === 11 && d[0] === '0') d = d.slice(1);
-  if (d.length === 10) return /^[6-9]/.test(d);
-  if (d.length === 12 && d.startsWith('91')) return /^[6-9]/.test(d[2]);
-  return d.length >= 11 && d.length <= 15;
+window.TAROVAE_NOTIFY.whatsapp = window.TAROVAE_NOTIFY.numbers[0].phone;
+window.tarovaeAuto = () => window.TAROVAE_NOTIFY.numbers.some(n => n.key);
+// Sends text to every number that has a key. Returns true when at least one was sent automatically.
+window.tarovaeNotify = async text => {
+  const list = window.TAROVAE_NOTIFY.numbers.filter(n => n.key);
+  if (!list.length) return false;
+  const res = await Promise.all(list.map(n => fetch('https://api.callmebot.com/whatsapp.php?phone=' + n.phone + '&text=' + encodeURIComponent(text) + '&apikey=' + encodeURIComponent(n.key), { mode: 'no-cors' }).then(() => true, () => false)));
+  return res.some(Boolean);
 };
-// Sends one form to the WhatsApp backend. Resolves with its answer, throws with err.code on failure.
-window.tarovaeSend = async data => {
-  if (!window.TAROVAE_NOTIFY.endpoint) {
-    console.warn('TÁROVAÉ: set TAROVAE_NOTIFY.endpoint in js/main.js to the Code.gs web app URL (ends in /exec).');
-    const err = new Error('not_connected'); err.code = 'not_connected'; throw err;
-  }
-  // a plain-text body keeps this a "simple" request, so the browser can read Google's answer
-  const res = await fetch(window.TAROVAE_NOTIFY.endpoint, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
-  let out = {};
-  try { out = await res.json(); } catch (e) { /* no JSON */ }
-  if (!res.ok || !out.ok) { const err = new Error(out.error || 'HTTP ' + res.status); err.code = out.error || 'http_' + res.status; throw err; }
-  return out;
+// Sends the booking to the customer-confirmation script, which messages the customer on WhatsApp.
+window.tarovaeCustomerNotify = async data => {
+  const url = window.TAROVAE_NOTIFY.customerEndpoint;
+  if (!url) return false;
+  try { await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) }); return true; }
+  catch (e) { return false; }
 };
-// Message shown to the visitor when sending failed
-window.tarovaeSendError = err => ({
-  invalid_phone: 'Please check your WhatsApp number and try again.',
-  not_connected: 'Online requests are being set up. Please call us on +91 7600310169.',
-  too_many_requests: 'You have sent several requests in a short time. Please try again in a while or call us on +91 7600310169.',
-}[err && err.code] || 'Sorry, we could not send your request. Please try again or call us on +91 7600310169.');
+window.tarovaeWaLink = text => 'https://wa.me/' + window.TAROVAE_NOTIFY.whatsapp + '?text=' + encodeURIComponent(text);
 
 // =====================================================
 // "Appointment Confirmed!" card: one design for every booking popup
@@ -56,7 +53,7 @@ window.tarovaeConfirm = (() => {
   // TARO + YYMMDD of the appointment + 2 digits, e.g. TARO26111347
   const id = date => 'TARO' + String(date.getFullYear()).slice(2) + String(date.getMonth() + 1).padStart(2, '0') + String(date.getDate()).padStart(2, '0') + String(Math.floor(Math.random() * 90) + 10);
   const phone = v => { const d = String(v || '').replace(/\D/g, ''); return d.length === 10 ? '+91 ' + d : d.length === 12 && d.startsWith('91') ? '+91 ' + d.slice(2) : String(v || '').trim(); };
-  // d = { service, when, id, mobile, email }   (email row only when given)
+  // d = { service, when, id, mobile, email, amount }
   const html = d => `<div class="ok">
     <svg class="ok-stars" viewBox="0 0 560 210" fill="#1f0302" aria-hidden="true">${SPARKS}</svg>
     <div class="ok-check" aria-hidden="true"><span><svg viewBox="245 75 70 70" fill="#f4f1ea"><path d="${TICK}"/></svg></span></div>
@@ -72,16 +69,12 @@ window.tarovaeConfirm = (() => {
         <li><span>Booking ID</span><b>${esc(d.id)}</b></li>
         <li><span>Mobile Number</span><b>${esc(d.mobile)}</b></li>
         ${d.email ? `<li><span>Email ID</span><b>${esc(d.email)}</b></li>` : ''}
+        <li class="ok-total"><span>Total Amount</span><b>${esc(d.amount)}</b></li>
       </ul>
     </div>
     <button type="button" class="ok-done" data-ok-done>Done</button>
   </div>`;
-  // "Mon, 16 Nov 2026" and "3:00 PM - 4:00 PM" for the WhatsApp messages
-  const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const dateLong = date => `${WD[date.getDay()]}, ${date.getDate()} ${MO[date.getMonth()]} ${date.getFullYear()}`;
-  const t12 = hm => { const [h, m] = hm.trim().split(':').map(Number); return `${h % 12 || 12}:${String(m || 0).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
-  const slot12 = slot => String(slot).split('-').map(t12).join(' - ');
-  return { html, when, id, phone, dateLong, slot12 };
+  return { html, when, id, phone };
 })();
 
 // Full-screen menu (drawer)
@@ -247,8 +240,9 @@ if (track && track.children.length) {
   }, AUTOPLAY_MS);
 }
 
-// Contact form: validates, then sends the enquiry on WhatsApp (see TAROVAE_NOTIFY above):
-// the owners get the enquiry and the visitor gets a "we received your message" reply.
+// Contact form: validation + submit
+// Contact form: validates, then sends the enquiry to the salon's WhatsApp (see TAROVAE_NOTIFY above).
+// Optional: set data-endpoint on the <form> (Formspree / your own API) to also receive it there.
 const form = document.getElementById('contactForm');
 if (form) {
   const status = document.getElementById('formStatus');
@@ -256,7 +250,7 @@ if (form) {
     first_name: v => v.trim().length > 1,
     last_name: v => v.trim().length > 0,
     email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),
-    phone: v => window.tarovaePhoneOk(v),
+    phone: v => v.replace(/\D/g, '').length >= 7,
     message: v => v.trim().length > 4,
   };
   const check = el => {
@@ -273,15 +267,32 @@ if (form) {
     const bad = fields.filter(el => !check(el));
     if (bad.length) { bad[0].focus(); status.textContent = 'Please fill in the highlighted fields.'; return; }
     const data = Object.fromEntries(fields.map(el => [el.name, el.value.trim()]));
-    const name = data.first_name + ' ' + data.last_name;
-    const btn = form.querySelector('.f-submit'); btn.disabled = true; status.textContent = 'Sending…';
+    const text = 'New enquiry from the TÁROVAÉ website\n\n' +
+      'Name: ' + data.first_name + ' ' + data.last_name + '\n' +
+      'Phone: ' + data.phone + '\n' +
+      'Email: ' + data.email + '\n' +
+      'Reason: ' + data.reason + '\n' +
+      (data.location ? 'Location: ' + data.location + '\n' : '') +
+      'Message: ' + data.message;
+    const auto = window.tarovaeAuto();
+    // without the automatic key, open WhatsApp right away (must happen inside the click, before any wait)
+    const waWin = auto ? null : window.open(window.tarovaeWaLink(text), '_blank');
+    if (waWin) waWin.opener = null;
+    const btn = form.querySelector('.f-submit'); btn.disabled = true;
     try {
-      await window.tarovaeSend({
-        type: 'enquiry', customer_name: name, customer_phone: data.phone, email: data.email, reason: data.reason,
-        message: data.message + (data.location ? ' (Location: ' + data.location + ')' : ''), page: 'contact.html',
-      });
-      form.reset(); status.textContent = 'Thank you, ' + data.first_name + '! We have received your message and sent a confirmation to your WhatsApp.';
-    } catch (err) { status.textContent = window.tarovaeSendError(err); }
+      const endpoint = form.dataset.endpoint;
+      if (endpoint) {
+        const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+        if (!res.ok) throw new Error('Request failed');
+      }
+      if (auto) {
+        await window.tarovaeNotify(text);
+        form.reset(); status.textContent = 'Thank you! Your message has been sent. We will get back to you shortly.';
+      } else {
+        if (!waWin) window.location.href = window.tarovaeWaLink(text);
+        form.reset(); status.textContent = 'WhatsApp is opening with your message. Tap Send to share it with us.';
+      }
+    } catch (err) { status.textContent = 'Sorry, something went wrong. Please call us on +91 7600310169.'; }
     btn.disabled = false;
   });
 }
