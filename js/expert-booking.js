@@ -82,7 +82,7 @@
         <div class="xb-box"><h3 class="xb-h">Select Preferred Day &amp; Time</h3>
           <div class="xb-days" role="radiogroup" aria-label="Day">${ds.map(d => `<button type="button" class="xb-day" role="radio" data-day="${d.i}" aria-checked="${d.i === S.day}" ${d.i === 0 && !anyToday ? 'disabled' : ''}>${d.label}</button>`).join('')}</div>
           <p class="xb-slot-h">Select Time Slot</p>
-          <div class="xb-slots" role="group" aria-label="Time slots">${SLOTS.map(sl => `<button type="button" class="xb-slot" data-slot="${sl}" aria-pressed="${sl === S.slot}" ${slotOpen(S.day, sl) ? '' : 'disabled'}>${sl}</button>`).join('')}</div>
+          <div class="xb-slots" role="group" aria-label="Time slots">${SLOTS.map(sl => `<button type="button" class="xb-slot" data-slot="${sl}" aria-pressed="${sl === S.slot}" ${slotOpen(S.day, sl) ? '' : `disabled title="Not available" aria-label="${sl}, not available"`}>${sl}</button>`).join('')}</div>
         </div>`;
     }
     if (S.step === 2) return `${expertCard()}${summary()}

@@ -186,3 +186,8 @@ CHANGES (3 Dec 2026, version 25)
   - Contact Us form: the Location dropdown is now a normal text box with the placeholder
     "Your city or area", and the Email box has the placeholder "Your email address".
   - Kept your own change in css/style.css (button in the contact section: margin-top 0).
+
+CHANGES (4 Dec 2026, version 26)
+  - Booking popups (Book Appointment and Book Expert): a time slot that is not available any more
+    (today's slots whose start time has passed) is now shown with a strike-through line (colour #B1A898), keeps its
+    faded colour and cannot be clicked. It also says "Not available" on hover and to screen readers.

@@ -94,7 +94,7 @@ html.bk-lock { overflow: hidden; }
 .bk-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; margin-top: 12px; }
 .bk-slot { height: 28px; border: 1px solid transparent; border-radius: 6px; background: #ffeed0; color: var(--bk-dark); font-size: 13px; transition: background .2s, transform .2s; }
 .bk-slot:hover:not(:disabled) { transform: translateY(-1px); background: #ffe6bb; }
-.bk-slot:disabled { background: #f6f0e4; color: #cfc7b9; cursor: not-allowed; }
+.bk-slot:disabled { background: #f6f0e4; color: #cfc7b9; cursor: not-allowed; text-decoration: line-through; text-decoration-color: #B1A898; text-decoration-thickness: 1px; }   /* slot not available: struck through */
 .bk-slot[aria-pressed="true"], .bk-slot[aria-pressed="true"]:hover:not(:disabled) { background: #f0ebe2; border-color: var(--bk-dark); color: #5e1420; font-weight: 500; }
 
 /* step 4 */

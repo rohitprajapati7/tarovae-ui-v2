@@ -250,7 +250,7 @@
       return `<div class="bk-pane"><h3 class="bk-h">Select Preferred Day &amp; Time</h3>
       <div class="bk-days" role="radiogroup" aria-label="Day">${ds.map(d => `<button type="button" class="bk-day" role="radio" aria-checked="${d.i === S.day}" data-day="${d.i}" ${d.i === 0 && !anyToday ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>${d.label}</button>`).join('')}</div>
       <h3 class="bk-slot-h">Select Time Slot</h3>
-      <div class="bk-slots" role="group" aria-label="Time slots">${SLOTS.map(s => `<button type="button" class="bk-slot" data-slot="${s}" aria-pressed="${S.slot === s}" ${slotOpen(S.day, s) ? '' : 'disabled'}>${s}</button>`).join('')}</div></div>`;
+      <div class="bk-slots" role="group" aria-label="Time slots">${SLOTS.map(s => `<button type="button" class="bk-slot" data-slot="${s}" aria-pressed="${S.slot === s}" ${slotOpen(S.day, s) ? '' : `disabled title="Not available" aria-label="${s}, not available"`}>${s}</button>`).join('')}</div></div>`;
     }
     if (S.step === 4) return `<div class="bk-pane"><h3 class="bk-h">Give Your Consent</h3>
       <p class="bk-sub2">For your safety and comfort, please review and confirm the following.</p>
